@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ניהול הפגנות</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><h1>ניהול הפגנות</h1><div class="row"><a class="btn small" href="index.html">לאתר</a><button class="btn small" id="logout" hidden>יציאה</button></div></div></header>
+<main class="wrap">
+<form class="narrow" id="login" hidden><h2>כניסת מנהלים</h2><label>שם משתמש<input id="user" autocomplete="username" dir="ltr" required></label><label>סיסמה<input id="pass" type="password" autocomplete="current-password" dir="ltr" required></label><button class="btn main">כניסה</button></form>
+<form class="narrow" id="setup" hidden><h2>הגדרת המנהל הראשון</h2><label>קוד הפעלה<input id="code" dir="ltr" autocomplete="off" required></label><label>שם משתמש באנגלית<input id="user1" dir="ltr" pattern="[a-z0-9._\-]{3,30}" autocomplete="username" required></label><label>סיסמה, לפחות 10 תווים<input id="pass1" type="password" minlength="10" maxlength="72" dir="ltr" autocomplete="new-password" required></label><button class="btn main">יצירת מנהל</button></form>
+<div id="app" hidden>
+<section class="panel" id="review" hidden><h2>בדיקת העדכון לפני פרסום</h2>
+<fieldset class="modes"><label><input type="radio" name="mode" value="replace" id="mReplace" checked><span>החלפת כל הרשימה<br><small>מה שלא מופיע בפלאייר יימחק</small></span></label><label><input type="radio" name="mode" value="add" id="mAdd"><span>הוספה לרשימה הקיימת<br><small>הפגנות קיימות יישארו ויעודכנו</small></span></label></fieldset>
+<p id="sum" class="note"></p><div class="from"><label>תאריך ההפגנות<input type="date" id="rDate"></label><button class="btn" id="rAdd" type="button">הוספת הפגנה</button></div>
+<details id="skipBox" hidden><summary>שורות שלא זוהו</summary><ul id="skip"></ul></details>
+<div class="list" id="rList"></div><div class="bar"><button class="btn main" id="publish">עדכון הפגנות</button><button class="btn" id="cancel">ביטול</button></div></section>
+<section class="panel" id="upload"><h2>העלאת מסמך עדכון</h2><p class="note">תמונה של פלאייר, או הדבקת טקסט. דבר לא יתפרסם לפני שתבדקו ותאשרו.</p>
+<label>תמונה<input type="file" id="file" accept="image/*"></label><p id="prog" class="note" role="status"></p>
+<details><summary>הדבקת טקסט</summary><label>שורה לכל הפגנה, למשל: צומת גולני 19:30<textarea id="paste" rows="6"></textarea></label><p><button class="btn small" id="readText">קריאת הטקסט</button></p></details></section>
+<section class="panel" id="current"><h2>ההפגנות באתר</h2><div class="from"><label>תאריך ההפגנות<input type="date" id="cDate"></label><button class="btn" id="saveDate">שמירת תאריך</button></div>
+<div class="tools"><label>חיפוש<input type="search" id="cq"></label><label>הצגה<select id="cf"><option value="">כל ההפגנות</option><option value="loc">דורשות אימות מיקום</option></select></label></div>
+<div class="bar"><span id="count"></span><button class="btn main" id="add">הוספת הפגנה</button></div><div class="list" id="cList"></div></section>
+<section class="panel"><h2>שחזור גרסה קודמת</h2><p class="note">לפני כל שינוי נשמר עותק. נשמרים 50 העותקים האחרונים.</p><div class="list" id="vers"></div></section>
+<section class="panel"><h2>מנהלים</h2><p class="note">עד 10 מנהלים.</p><div class="list" id="mgrs"></div>
+<form id="newMgr" class="two" style="margin-top:14px"><label>שם משתמש באנגלית<input id="mu" dir="ltr" pattern="[a-z0-9._\-]{3,30}" autocomplete="off" required></label><label>סיסמה, לפחות 10 תווים<input id="mp" type="password" minlength="10" maxlength="72" dir="ltr" autocomplete="new-password" required></label><button class="btn">הוספת מנהל</button></form>
+<form id="chPass" class="two" style="margin-top:14px"><label>סיסמה חדשה עבורי<input id="np" type="password" minlength="10" maxlength="72" dir="ltr" autocomplete="new-password" required></label><button class="btn" style="align-self:end">החלפת הסיסמה שלי</button></form></section>
+</div></main>
+<dialog id="dlg"><form id="ef"><h2 id="eTitle"></h2>
+<label>מוקד<input id="eName" maxlength="120" required></label>
+<div class="two"><label>אזור<select id="eRegion"></select></label><label>עיר<input id="eCity" maxlength="60"></label></div>
+<label>כתובת או פירוט<input id="eDetails" maxlength="300"></label>
+<div class="two"><label>שעה<input id="eTime" type="time"></label><label>שם האחראי<input id="eContact" maxlength="60"></label></div>
+<label>טלפון האחראי (יוצג לציבור)<input id="ePhone" type="tel" dir="ltr" pattern="[0-9+*\-]{0,20}"></label>
+<div class="from"><label>חיפוש מיקום<input id="eFind"></label><button type="button" class="btn" id="eGo">חיפוש</button></div><div id="eHits" class="list"></div>
+<div id="map"></div><p class="note" style="margin:0">הקישו על המפה או גררו את הסמן לנקודה המדויקת.</p>
+<div class="row"><a class="btn small" id="eTest" target="_blank" rel="noopener">בדיקת הנקודה ב-Waze</a></div>
+<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="eOk" style="width:22px;min-height:22px">בדקתי, המיקום נכון</label>
+<div class="row"><button class="btn main">שמירה</button><button type="button" class="btn" id="eCancel">ביטול</button></div></form></dialog>
+<dialog id="ask"><form method="dialog"><p id="askT" style="margin:0;font-size:19px"></p><div class="row"><button class="btn main" value="yes">אישור</button><button class="btn" value="no">ביטול</button></div></form></dialog>
+<script src="vendor/supabase.js"></script><script src="vendor/leaflet/leaflet.js"></script><script src="config.js"></script><script src="common.js"></script><script src="parser.js"></script><script src="admin.js"></script></body></html>

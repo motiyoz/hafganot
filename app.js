@@ -1,8 +1,9 @@
-let all = [], ranked = null, showAll = false, day = null;
+let region = '', all = [], ranked = null, showAll = false, day = null;
 const off = e => statusOf(e, day) === 'cancelled';
 const arrow = () => { const t = document.createElement('template'); t.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'; return t.content.firstChild; };
 // Places that share a name also show their details, so people can tell them apart
 const label = e => e.details && all.filter(x => x.name === e.name).length > 1 ? `${e.name} (${e.details})` : e.name;
+const cityOf = e => e.city && !norm(e.name).includes(norm(e.city)) ? e.city : '';
 const dist = e => e.route ? `${e.route.km.toFixed(1)} ק"מ` : e.air != null ? `${e.air.toFixed(1)} ק"מ בקו אווירי` : '';
 
 async function share(e) {
@@ -26,7 +27,7 @@ function card(e) {
   const d = dist(e), st = statusOf(e, day);
   return el('article', { className: 'card ' + st, id: e.id },
     st && el('p', { className: 'flag', textContent: (st === 'cancelled' ? 'בוטל' : 'השתנה') + (e.status_note ? ': ' + e.status_note : '') }),
-    el('button', { className: 'place', 'aria-expanded': 'false', onclick: toggle(info) }, el('span', {}, label(e), d && el('br'), d && el('small', { textContent: d })), arrow()),
+    el('button', { className: 'place', 'aria-expanded': 'false', onclick: toggle(info) }, el('span', {}, label(e), (d || cityOf(e)) && el('small', { textContent: d || cityOf(e) })), arrow()),
     info,
     st !== 'cancelled' && el('button', { className: 'go', 'aria-expanded': 'false', textContent: 'לחץ לניווט', onclick: toggle(nav) }), nav);
 }
@@ -35,11 +36,11 @@ function draw() {
   const box = $('list'); box.replaceChildren();
   $('nearBox').hidden = !ranked; $('tools').hidden = !!ranked;
   $('more').hidden = !ranked || showAll || ranked.length <= 4;
-  if (ranked) return box.append(grid(showAll ? ranked : ranked.slice(0, 4)));
-  const q = norm($('q').value), r = $('region').value;
+  if (ranked) { const g = grid(showAll ? ranked : ranked.slice(0, 4)); g.classList.add('nearest'); return box.append(g); }
+  const q = norm($('q').value), r = region;
   const hit = all.filter(e => (!r || e.region === r) && (!q || norm([query(e), e.name, e.city].join(' ')).includes(q)));
   if (!hit.length) return box.append(el('p', { textContent: all.length ? 'לא נמצאו הפגנות לחיפוש הזה.' : 'עדיין לא פורסמו הפגנות.' }));
-  for (const g of new Set(hit.map(e => e.region))) box.append(el('h2', { className: 'region', textContent: g }), grid(hit.filter(e => e.region === g)));
+  for (const g of new Set(hit.map(e => e.region))) box.append(region ? '' : el('h2', { className: 'region', textContent: g }), grid(hit.filter(e => e.region === g)));
 }
 async function rank(from, label) {
   const pts = all.filter(hasPoint);
@@ -54,7 +55,8 @@ async function rank(from, label) {
   $('nearTitle').textContent = label;
   $('nearNote').textContent = routes ? 'לפי מרחק נסיעה בכביש.' : 'שירות מרחקי הנסיעה אינו זמין כרגע, ולכן הסדר הוא לפי קו אווירי.';
   $('fromForm').hidden = false;
-  draw();
+  $('heroT').textContent = 'חישוב ממקום אחר'; $('heroP').hidden = true;
+  draw(); $('nearBox').scrollIntoView({ block: 'start' });
 }
 function askAddress(why) { $('fromForm').hidden = false; $('from').focus(); say(why); }
 $('near').onclick = () => {
@@ -72,8 +74,11 @@ $('fromForm').onsubmit = async ev => {
   catch { say('חיפוש הכתובת אינו זמין כרגע. נסו שוב.', true); }
 };
 $('more').onclick = () => { showAll = true; draw(); };
-$('back').onclick = () => { ranked = null; $('fromForm').hidden = true; draw(); };
-$('q').oninput = $('region').onchange = draw;
+$('back').onclick = () => { ranked = null; $('fromForm').hidden = true; $('heroT').textContent = 'איפה מפגינים לידך?'; $('heroP').hidden = false; draw(); };
+$('q').oninput = draw;
+function chips() {
+  $('region').replaceChildren(...['', ...new Set(all.map(e => e.region))].map(r => el('button', { className: 'chip', textContent: r || 'הכול', 'aria-pressed': String(r === region), onclick: () => { region = r; chips(); draw(); $('region').querySelector('[aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); } })));
+}
 load().then(({ site, events }) => {
   all = events;
   const s = schedule(site); day = s.date;
@@ -82,7 +87,7 @@ load().then(({ site, events }) => {
   if (s.skipped) $('old').textContent = `ב${dateText(s.skipped)} לא יתקיימו הפגנות. המועד הבא: ${dateText(day)}.`;
   if (s.moved) $('old').textContent = `שימו לב: ההפגנות של ${dateText(s.moved)} עברו ל${dateText(day)}.`;
   $('notice').textContent = site.notice; $('notice').hidden = !site.notice;
-  $('region').append(...[...new Set(all.map(e => e.region))].map(r => el('option', { value: r, textContent: r })));
+  chips();
   draw(); openLinked();
 }).catch(() => { $('date').textContent = 'הרשימה לא נטענה. בדקו את החיבור ורעננו.'; });
 

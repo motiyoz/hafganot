@@ -6,17 +6,17 @@
 <meta property="og:url" content="https://motiyoz.github.io/hafganot/"><meta property="og:image" content="https://motiyoz.github.io/hafganot/share.jpg">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="איור של קהל עם דגלי ישראל">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=3"></head><body class="public"><div class="notice" id="notice" role="alert" hidden></div>
-<header class="hero"><div class="wrap"><a class="btn small login" href="admin.html">כניסה כמנהל</a><h1>נלחמים על הבית</h1><p id="date">טוען את הרשימה…</p>
-<button class="btn near" id="near">ההפגנה הקרובה אלי</button></div></header>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css?v=4"></head><body class="public"><div class="notice" id="notice" role="alert" hidden></div>
+<header class="top"><div class="wrap"><h1>נלחמים על הבית</h1><a class="login" href="admin.html">כניסה כמנהל</a><p id="date">טוען את הרשימה…</p></div></header>
 <main class="wrap">
 <p class="old" id="old" hidden>המועד הזה כבר עבר. הרשימה תתעדכן כשיפורסמו הפגנות חדשות.</p>
-<form class="from" id="fromForm" hidden><label>יציאה מעיר או מכתובת<input id="from" autocomplete="off"></label><button class="btn main">חישוב</button></form>
-<div id="nearBox" hidden><div class="bar"><h2 id="nearTitle"></h2><button class="btn small" id="back">חזרה לכל הרשימה</button></div><p class="note" id="nearNote"></p></div>
-<div class="tools" id="tools"><label>חיפוש לפי עיר או מקום<input id="q" type="search" autocomplete="off"></label><label>אזור<select id="region"><option value="">כל האזורים</option></select></label></div>
+<section class="near-box" id="hero"><h2 id="heroT">איפה מפגינים לידך?</h2><p id="heroP">לפי המיקום שלך יופיעו ארבע ההפגנות הקרובות ביותר.</p><div class="row"><button class="btn near" id="near">ההפגנה הקרובה אלי</button></div>
+<form class="from" id="fromForm" hidden><label>יציאה מעיר או מכתובת<input id="from" autocomplete="off"></label><button class="btn">חישוב</button></form></section>
+<div id="nearBox" hidden><div class="bar"><h2 id="nearTitle"></h2><button class="link" id="back">חזרה לכל הרשימה</button></div><p class="note" id="nearNote"></p></div>
+<div id="tools"><label class="search"><span>חיפוש לפי עיר או מקום</span><input id="q" type="search" autocomplete="off"></label><div class="chips" id="region" role="group" aria-label="אזור"></div></div>
 <div id="list" aria-live="polite"></div>
 <button class="btn more" id="more" hidden>הצג יותר</button>
 </main>
-<footer><div class="wrap"><p>המיקום שלכם אינו נשמר באתר. לחישוב מרחק הנסיעה הוא נשלח, בלי פרטים מזהים, לשירות המסלולים OSRM.</p><p>נתוני מפה: © OpenStreetMap</p></div></footer>
-<script src="vendor/supabase.js"></script><script src="config.js?v=3"></script><script src="common.js?v=3"></script><script src="app.js?v=3"></script></body></html>
+<footer><div class="wrap"><p>המיקום שלכם אינו נשמר באתר. לחישוב מרחק הנסיעה הוא נשלח, בלי פרטים מזהים, לשירות המסלולים OSRM.</p><p><span id="credit"></span>נתוני מפה: © OpenStreetMap</p></div></footer>
+<script src="vendor/supabase.js"></script><script src="config.js?v=4"></script><script src="common.js?v=4"></script><script src="app.js?v=4"></script></body></html>

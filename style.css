@@ -40,10 +40,25 @@ input,select,textarea{width:100%;min-height:48px;padding:9px 12px;border:1.5px s
 .info p{margin:0}.info b{font-size:22px}
 .go{min-height:48px;padding:10px 16px;color:#fff;background:var(--blue)!important;font-weight:700;text-align:center!important}
 .go:hover{background:var(--deep)!important}
-.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.nav .btn{white-space:nowrap;padding-inline:6px}
+.nav{display:grid;grid-template-columns:2fr 3fr;gap:8px;padding:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .more{display:block;margin:20px auto}
 footer{background:var(--deep);color:#fff;margin-top:48px;padding-block:24px;font-size:15px}footer a{color:#fff}footer p{margin:0 0 8px}
+/* public page: crowd and flags in the header, and faintly behind the whole page */
+.public::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#ffffffd1,#ffffffd1),url(scene.svg) center bottom/cover}
+.public{background:none}
+.hero{background:linear-gradient(#072a6b 14%,#072a6bb0 34%,#072a6b00 52%),url(scene.svg) center bottom -70px/cover no-repeat #072a6b;border:0;box-shadow:none;margin-bottom:24px;min-height:min(78vh,640px)}
+.hero .wrap{padding-block:16px 40px}
+.login{justify-self:end}
+.public .note{color:#33415c}
+@media(max-width:600px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.place{font-size:18px;padding:12px 10px;min-height:92px;gap:4px}
+.info{padding:12px 10px;font-size:16px}
+.nav{grid-template-columns:1fr;padding:8px}.nav .btn,.info .btn{padding-inline:8px;width:100%}
+.go{padding-inline:6px}
+}
 /* admin */
 .panel{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
 .panel>h2{margin-bottom:12px;font-size:23px}

@@ -1,11 +1,12 @@
-let all = [], ranked = null, showAll = false;
+let all = [], ranked = null, showAll = false, day = null;
+const off = e => statusOf(e, day) === 'cancelled';
 const arrow = () => { const t = document.createElement('template'); t.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'; return t.content.firstChild; };
 // Places that share a name also show their details, so people can tell them apart
 const label = e => e.details && all.filter(x => x.name === e.name).length > 1 ? `${e.name} (${e.details})` : e.name;
 const dist = e => e.route ? `${e.route.km.toFixed(1)} ק"מ` : e.air != null ? `${e.air.toFixed(1)} ק"מ בקו אווירי` : '';
 
 async function share(e) {
-  const text = [`הפגנה: ${e.name}`, e.details, e.time && `שעה ${e.time}`, `ניווט: ${wazeUrl(e)}`].filter(Boolean).join('\n');
+  const text = [off(e) ? `בוטל: ${e.name}` : `הפגנה: ${e.name}`, location.href.split('#')[0] + '#' + e.id, e.details, day && dateText(day), e.time && `שעה ${e.time}`, !off(e) && `ניווט: ${wazeUrl(e)}`].filter(Boolean).join('\n');
   if (navigator.share) { try { await navigator.share({ text }); } catch { } }
   else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }
@@ -22,11 +23,12 @@ function card(e) {
     el('a', { className: 'btn small', href: wazeUrl(e), target: '_blank', rel: 'noopener', textContent: 'Waze' }),
     el('a', { className: 'btn small', href: googleUrl(e), target: '_blank', rel: 'noopener', textContent: 'Google Maps' }));
   const toggle = (box) => function () { box.hidden = !box.hidden; this.setAttribute('aria-expanded', String(!box.hidden)); };
-  const d = dist(e);
-  return el('article', { className: 'card' },
+  const d = dist(e), st = statusOf(e, day);
+  return el('article', { className: 'card ' + st, id: e.id },
+    st && el('p', { className: 'flag', textContent: (st === 'cancelled' ? 'בוטל' : 'השתנה') + (e.status_note ? ': ' + e.status_note : '') }),
     el('button', { className: 'place', 'aria-expanded': 'false', onclick: toggle(info) }, el('span', {}, label(e), d && el('br'), d && el('small', { textContent: d })), arrow()),
     info,
-    el('button', { className: 'go', 'aria-expanded': 'false', textContent: 'לחץ לניווט', onclick: toggle(nav) }), nav);
+    st !== 'cancelled' && el('button', { className: 'go', 'aria-expanded': 'false', textContent: 'לחץ לניווט', onclick: toggle(nav) }), nav);
 }
 const grid = l => el('div', { className: 'grid' }, ...l.map(card));
 function draw() {
@@ -47,6 +49,7 @@ async function rank(from, label) {
   ranked = pts.map(e => ({ ...e, route: routes?.get(e.id), air: routes ? null : air(e) }));
   ranked.sort((a, b) => (a.route?.km ?? a.air ?? 1e9) - (b.route?.km ?? b.air ?? 1e9));
   ranked.push(...all.filter(e => !hasPoint(e)));
+  ranked = [...ranked.filter(e => !off(e)), ...ranked.filter(off)];
   showAll = false;
   $('nearTitle').textContent = label;
   $('nearNote').textContent = routes ? 'לפי מרחק נסיעה בכביש.' : 'שירות מרחקי הנסיעה אינו זמין כרגע, ולכן הסדר הוא לפי קו אווירי.';
@@ -73,8 +76,19 @@ $('back').onclick = () => { ranked = null; $('fromForm').hidden = true; draw(); 
 $('q').oninput = $('region').onchange = draw;
 load().then(({ site, events }) => {
   all = events;
-  $('date').textContent = (site.event_date ? dateText(site.event_date) + ' · ' : '') + `עודכן ${new Date(site.updated_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}`;
-  $('old').hidden = !(site.event_date && site.event_date < today());
+  const s = schedule(site); day = s.date;
+  $('date').textContent = (day ? dateText(day) + ' · ' : '') + `עודכן ${new Date(site.updated_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}`;
+  $('old').hidden = !(s.over || s.skipped || s.moved);
+  if (s.skipped) $('old').textContent = `ב${dateText(s.skipped)} לא יתקיימו הפגנות. המועד הבא: ${dateText(day)}.`;
+  if (s.moved) $('old').textContent = `שימו לב: ההפגנות של ${dateText(s.moved)} עברו ל${dateText(day)}.`;
+  $('notice').textContent = site.notice; $('notice').hidden = !site.notice;
   $('region').append(...[...new Set(all.map(e => e.region))].map(r => el('option', { value: r, textContent: r })));
-  draw();
+  draw(); openLinked();
 }).catch(() => { $('date').textContent = 'הרשימה לא נטענה. בדקו את החיבור ורעננו.'; });
+
+// A shared link ends with the id of one demonstration: show it open
+function openLinked() {
+  const n = /^#[0-9a-f-]{36}$/.test(location.hash) && $(location.hash.slice(1)); if (!n) return;
+  n.querySelector('.place').click(); n.scrollIntoView({ block: 'center' }); n.classList.add('picked');
+}
+addEventListener('hashchange', openLinked);

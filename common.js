@@ -15,6 +15,18 @@ const wazeUrl = e => 'https://waze.com/ul?' + (e.verified && hasPoint(e) ? `ll=$
 const googleUrl = e => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + (e.verified && hasPoint(e) ? `${e.lat}%2C${e.lon}` : encodeURIComponent(query(e) + ', ישראל'));
 const dateText = d => d ? new Date(d + 'T12:00').toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00Z') + n * 864e5).toISOString().slice(0, 10);
+// The date to show. Weekly: the next one that is not over, with one week cancelled (skip) or moved (skip + alt)
+function schedule(s, now = today()) {
+  if (!s.event_date) return { date: null, over: false };
+  if (!s.weekly) return { date: s.event_date, over: s.event_date < now };
+  let occ = s.event_date; while (occ < now) occ = addDays(occ, 7);
+  if (s.skip_date && s.alt_date && s.alt_date >= now && s.skip_date <= occ) return { date: s.alt_date, moved: s.skip_date, base: s.skip_date, over: false };
+  if (s.skip_date === occ) return { date: addDays(occ, 7), skipped: s.alt_date ? null : occ, base: occ, over: false };
+  return { date: occ, base: occ, over: false };
+}
+// A mark given for one date ends by itself when that date is over
+const statusOf = (e, date) => e.status && (!e.status_date || e.status_date === date) ? e.status : '';
 async function load() {
   const [s, e] = await Promise.all([sb.from('site').select('*').single(), sb.from('events').select('*').order('sort')]);
   if (s.error || e.error) throw s.error || e.error;
